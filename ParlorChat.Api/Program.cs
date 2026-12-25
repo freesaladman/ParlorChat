@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using ParlorChat.Core.Models;
+using ParlorChat.Api.Endpoints;
 using ParlorChat.Database;
 using ParlorChat.Database.Services;
 
@@ -34,70 +34,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseWebSockets();
 
-app.MapPost("/api/chatrooms", async (
-    CreateChatroomRequest request,
-    IChatroomService chatroomService) =>
-{
-    var response = await chatroomService.CreateChatroomAsync(request.Name, request.IsPublic, request.OwnerAlias);
-    return Results.Ok(response);
-})
-.WithName("CreateChatroom")
-.WithTags("Chatrooms");
-
-app.MapPost("/api/signin", async (
-    SignInRequest request, 
-    IAuthService authService, 
-    IWebhookService webhookService,
-    IChatroomService chatroomService) =>
-{
-    var hasAccess = await chatroomService.ValidateAccessAsync(request.ChatroomId, request.PrivateKey);
-    
-    if (!hasAccess)
-    {
-        return Results.Unauthorized();
-    }
-
-    var token = await authService.GenerateTokenAsync(request.Alias, request.ChatroomId);
-    
-    await webhookService.RegisterWebhookAsync(token, request.Alias, request.ChatroomId, request.WebhookUrl);
-    await webhookService.SendPendingMessagesAsync(token, request.ChatroomId);
-    
-    return Results.Ok(new SignInResponse
-    {
-        Token = token,
-        ChatroomId = request.ChatroomId,
-        Alias = request.Alias
-    });
-})
-.WithName("SignIn")
-.WithTags("Authentication");
-
-
-
-app.MapGet("/api/voice/{token}", async (
-    string token, 
-    HttpContext context, 
-    IVoiceChatService voiceChatService, 
-    IAuthService authService) =>
-{
-    var (isValid, alias, chatroomId) = await authService.ValidateTokenAsync(token);
-    
-    if (!isValid || alias == null || chatroomId == null)
-    {
-        context.Response.StatusCode = 401;
-        return;
-    }
-
-    if (!context.WebSockets.IsWebSocketRequest)
-    {
-        context.Response.StatusCode = 400;
-        return;
-    }
-
-    var webSocket = await context.WebSockets.AcceptWebSocketAsync();
-    await voiceChatService.HandleVoiceConnectionAsync(token, webSocket);
-})
-.WithName("VoiceChat")
-.WithTags("Voice");
+app.MapAllEndpoints();
 
 app.Run();

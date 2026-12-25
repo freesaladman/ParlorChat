@@ -1,4 +1,4 @@
-﻿using System.Net.WebSockets;
+using System.Net.WebSockets;
 
 namespace ParlorChat.Database.Services;
 
@@ -18,7 +18,7 @@ public class VoiceChatService : IVoiceChatService
         }
     }
 
-    public async Task BroadcastAudioAsync(string chatroomId, byte[] audioData, string sender)
+    public async Task BroadcastAudioAsync(Guid chatroomId, byte[] audioData, string sender)
     {
         await Task.CompletedTask;
     }

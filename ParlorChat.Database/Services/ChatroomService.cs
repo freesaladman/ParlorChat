@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ParlorChat.Database.Models;
 
 namespace ParlorChat.Database.Services;
@@ -7,7 +7,7 @@ public class ChatroomService(MessagingDbContext context) : IChatroomService
 {
     public async Task<CreateChatroomResponse> CreateChatroomAsync(string name, bool isPublic, string ownerAlias)
     {
-        var chatroomId = Guid.NewGuid().ToString();
+        var chatroomId = Guid.NewGuid();
         var privateKey = Guid.NewGuid().ToString();
 
         var chatroom = new Chatroom
@@ -42,7 +42,7 @@ public class ChatroomService(MessagingDbContext context) : IChatroomService
         };
     }
 
-    public async Task<bool> ValidateAccessAsync(string chatroomId, string privateKey)
+    public async Task<bool> ValidateAccessAsync(Guid chatroomId, string privateKey)
     {
         var chatroom = await context.Chatrooms.FirstOrDefaultAsync(c => c.ChatroomId == chatroomId);
         if (chatroom == null) return false;
@@ -58,16 +58,11 @@ public class ChatroomService(MessagingDbContext context) : IChatroomService
         return hasAccess;
     }
 
-    public async Task<bool> IsOwnerAsync(string chatroomId, string alias)
+    public async Task<bool> IsOwnerAsync(Guid chatroomId, string alias)
     {
         var chatroom = await context.Chatrooms
             .FirstOrDefaultAsync(c => c.ChatroomId == chatroomId);
 
         return chatroom?.OwnerAlias == alias;
-    }
-
-    public async Task<Chatroom?> GetChatroomAsync(string chatroomId)
-    {
-        return await context.Chatrooms.FirstOrDefaultAsync(c => c.ChatroomId == chatroomId);
     }
 }

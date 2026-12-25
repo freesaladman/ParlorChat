@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+namespace ParlorChat.Core.Models;
+
 public class SignInResponse
 {
     public required string Token { get; set; }

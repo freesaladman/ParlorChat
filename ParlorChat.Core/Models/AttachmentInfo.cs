@@ -1,3 +1,5 @@
+namespace ParlorChat.Core.Models;
+
 public class AttachmentInfo
 {
     public string FileName { get; set; } = string.Empty;

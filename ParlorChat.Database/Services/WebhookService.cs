@@ -1,11 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ParlorChat.Database.Models;
 
 namespace ParlorChat.Database.Services;
 
 public class WebhookService(MessagingDbContext context, HttpClient httpClient) : IWebhookService
 {
-    public async Task RegisterWebhookAsync(string token, string alias, string chatroomId, string webhookUrl)
+    public async Task RegisterWebhookAsync(string token, string alias, Guid chatroomId, string webhookUrl)
     {
         var existing = await context.WebhookRegistrations
             .FirstOrDefaultAsync(w => w.Token == token);
@@ -43,7 +43,7 @@ public class WebhookService(MessagingDbContext context, HttpClient httpClient) :
         }
     }
 
-    public async Task SendPendingMessagesAsync(string token, string chatroomId)
+    public async Task SendPendingMessagesAsync(string token, Guid chatroomId)
     {
         var registration = await context.WebhookRegistrations
             .FirstOrDefaultAsync(w => w.Token == token);
@@ -57,11 +57,18 @@ public class WebhookService(MessagingDbContext context, HttpClient httpClient) :
 
         if (!messages.Any()) return;
 
-        var webhookMessages = messages.Select(m => new WebhookMessagePayload(
-                m.MessageId, m.ChatroomId, m.Content, m.Sender, m.Timestamp, m.Attachments))
+        var webhookMessages = messages.Select(m => new WebhookMessagePayload
+            {
+                MessageId = m.MessageId,
+                ChatroomId = m.ChatroomId,
+                Message = m.Content,
+                Sender = m.Sender,
+                Timestamp = m.Timestamp,
+                Attachments = m.Attachments
+            })
             .ToList();
 
-        var payload = new WebhookBatchPayload(chatroomId, webhookMessages);
+        var payload = new WebhookBatchPayload { ChatroomId = chatroomId, Messages = webhookMessages };
 
         try
         {
@@ -74,7 +81,7 @@ public class WebhookService(MessagingDbContext context, HttpClient httpClient) :
         }
     }
 
-    public async Task BroadcastMessageAsync(string chatroomId, WebhookMessagePayload message, string? excludeAlias = null)
+    public async Task BroadcastMessageAsync(Guid chatroomId, WebhookMessagePayload message, string? excludeAlias = null)
     {
         var registrations = await context.WebhookRegistrations
             .Where(w => w.ChatroomId == chatroomId && w.Alias != excludeAlias)

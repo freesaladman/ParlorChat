@@ -1,11 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ParlorChat.Database.Models;
 
 namespace ParlorChat.Database.Services;
 
 public class MessageService(MessagingDbContext context) : IMessageService
 {
-    public async Task<WebhookMessagePayload> SendMessageAsync(string chatroomId, string sender, string message, List<AttachmentInfo>? attachments = null)
+    public async Task<WebhookMessagePayload> SendMessageAsync(Guid chatroomId, string sender, string message, List<AttachmentInfo>? attachments = null)
     {
         var messageId = Guid.NewGuid().ToString();
         var timestamp = DateTime.UtcNow;
@@ -34,15 +34,22 @@ public class MessageService(MessagingDbContext context) : IMessageService
         };
     }
 
-    public async Task<List<WebhookMessagePayload>> GetPendingMessagesAsync(string chatroomId, string alias)
+    public async Task<List<WebhookMessagePayload>> GetPendingMessagesAsync(Guid chatroomId, string alias)
     {
         var messages = await context.Messages
             .Where(m => m.ChatroomId == chatroomId)
             .OrderBy(m => m.Timestamp)
             .ToListAsync();
 
-        return messages.Select(m => new WebhookMessagePayload(
-                m.MessageId, m.ChatroomId, m.Content, m.Sender, m.Timestamp, m.Attachments))
+        return messages.Select(m => new WebhookMessagePayload
+            {
+                MessageId = m.MessageId,
+                ChatroomId = m.ChatroomId,
+                Message = m.Content,
+                Sender = m.Sender,
+                Timestamp = m.Timestamp,
+                Attachments = m.Attachments
+            })
             .ToList();
     }
 }

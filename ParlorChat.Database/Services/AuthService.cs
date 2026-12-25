@@ -1,19 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ParlorChat.Database.Models;
 
 namespace ParlorChat.Database.Services;
 
-public class AuthService(MessagingDbContext context, IChatroomService chatroomService)
-    : IAuthService
+public class AuthService(MessagingDbContext context) : IAuthService
 {
-    private readonly IChatroomService _chatroomService = chatroomService;
-
-    public async Task<bool> ValidatePrivateKeyAsync(string privateKey)
-    {
-        return privateKey == "dev-key";
-    }
-
-    public async Task<string> GenerateTokenAsync(string alias, string chatroomId)
+    public async Task<string> GenerateTokenAsync(string alias, Guid chatroomId)
     {
         var token = Guid.NewGuid().ToString();
         
@@ -41,7 +33,7 @@ public class AuthService(MessagingDbContext context, IChatroomService chatroomSe
         return token;
     }
 
-    public async Task<(bool IsValid, string? Alias, string? ChatroomId)> ValidateTokenAsync(string token)
+    public async Task<(bool IsValid, string? Alias, Guid? ChatroomId)> ValidateTokenAsync(string token)
     {
         var user = await context.Users.FirstOrDefaultAsync(u => u.Token == token);
         

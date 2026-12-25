@@ -1,3 +1,5 @@
+namespace ParlorChat.Core.Models;
+
 public class MessageResponse
 {
     public string Id { get; set; } = string.Empty;

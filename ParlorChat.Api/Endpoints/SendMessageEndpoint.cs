@@ -1,8 +1,8 @@
-﻿namespace ParlorChat.Api.Endpoints;
+namespace ParlorChat.Api.Endpoints;
 
 public static class SendMessageEndpoint
 {
-    public static void MapSendMessageEndpoint(this WebApplication app)
+    public static void MapMessageEndpoints(this WebApplication app)
     {
         app.MapPost("/api/messages",
             async (
@@ -14,14 +14,14 @@ public static class SendMessageEndpoint
         {
             var (isValid, alias, chatroomId) = await authService.ValidateTokenAsync(request.Token);
 
-            if (!isValid || alias == null || chatroomId == null)
+            if (!isValid || alias == null || chatroomId is not { } roomId)
             {
                 return Results.Unauthorized();
             }
 
-            var messagePayload = await messageService.SendMessageAsync(chatroomId, alias, request.Message, request.Attachments);
+            var messagePayload = await messageService.SendMessageAsync(roomId, alias, request.Message, request.Attachments);
 
-            await webhookService.BroadcastMessageAsync(chatroomId, messagePayload, alias);
+            await webhookService.BroadcastMessageAsync(roomId, messagePayload, alias);
 
             return Results.Ok(new { MessageId = messagePayload.MessageId });
         })

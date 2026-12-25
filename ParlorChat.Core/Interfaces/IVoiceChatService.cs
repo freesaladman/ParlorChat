@@ -1,7 +1,9 @@
-﻿using System.Net.WebSockets;
+using System.Net.WebSockets;
+
+namespace ParlorChat.Core.Interfaces;
 
 public interface IVoiceChatService
 {
     Task HandleVoiceConnectionAsync(string token, WebSocket webSocket);
-    Task BroadcastAudioAsync(string chatroomId, byte[] audioData, string sender);
+    Task BroadcastAudioAsync(Guid chatroomId, byte[] audioData, string sender);
 }
