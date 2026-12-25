@@ -7,7 +7,7 @@ defmodule ParlorChatWeb.FallbackController do
     invalid_request: {400, "A required field is missing or has the wrong type."},
     unauthorized: {401, "Log in first."},
     invalid_credentials: {401, "The email or password is wrong."},
-    invalid_mfa_token: {401, "This login has expired. Start again."},
+    login_expired: {401, "This login has expired. Start again."},
     forbidden: {403, "Only an admin can do this."},
     totp_already_enabled: {409, "An authenticator app is already set up."},
     invalid_code: {422, "The code is wrong or has expired."},

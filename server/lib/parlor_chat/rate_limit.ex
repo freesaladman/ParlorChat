@@ -7,7 +7,8 @@ defmodule ParlorChat.RateLimit do
 
   @doc "Counts one use of `key` and errors once it passes `limit` in 15 minutes."
   def check(key, limit) do
-    case hit(key, @window, limit) do
+    # Hashed so a huge key can't fill up memory.
+    case hit(:crypto.hash(:sha256, :erlang.term_to_binary(key)), @window, limit) do
       {:allow, _count} -> :ok
       {:deny, _retry_ms} -> {:error, :rate_limited}
     end

@@ -14,19 +14,21 @@ defmodule ParlorChat.Auth.Totp do
 
   @doc "Creates a secret for the user to scan. Nothing changes until `confirm_setup/2`."
   def start_setup(%User{} = user) do
-    if enabled?(user) do
-      {:error, :totp_already_enabled}
-    else
-      secret = NimbleTOTP.secret()
+    Repo.transact(fn ->
+      if enabled?(user) do
+        {:error, :totp_already_enabled}
+      else
+        secret = NimbleTOTP.secret()
 
-      Repo.insert!(%TotpDevice{user_id: user.id, secret: Secrets.encrypt(secret)},
-        on_conflict: {:replace, [:secret, :last_step]},
-        conflict_target: :user_id
-      )
+        Repo.insert!(%TotpDevice{user_id: user.id, secret: Secrets.encrypt(secret)},
+          on_conflict: {:replace, [:secret, :last_step]},
+          conflict_target: :user_id
+        )
 
-      uri = NimbleTOTP.otpauth_uri("ParlorChat:#{user.email}", secret, issuer: "ParlorChat")
-      {:ok, %{secret: Base.encode32(secret, padding: false), otpauth_uri: uri}}
-    end
+        uri = NimbleTOTP.otpauth_uri("ParlorChat:#{user.email}", secret, issuer: "ParlorChat")
+        {:ok, %{secret: Base.encode32(secret, padding: false), otpauth_uri: uri}}
+      end
+    end)
   end
 
   @doc "Turns TOTP on once the app gives a valid code. Returns the recovery codes, once only."

@@ -3,8 +3,8 @@ defmodule ParlorChatWeb.AccountsTest do
 
   import Ecto.Query
 
-  alias ParlorChat.Accounts.{Session, User}
-  alias ParlorChat.Auth.{EmailCode, TotpDevice}
+  alias ParlorChat.Accounts.{Session, Sessions, User}
+  alias ParlorChat.Auth.{EmailCode, Login, Password, TotpDevice}
   alias ParlorChat.Repo
 
   @password "correct horse battery"
@@ -179,6 +179,20 @@ defmodule ParlorChatWeb.AccountsTest do
     end
   end
 
+  describe "a login that finishes after the rules changed" do
+    setup %{conn: conn} do
+      register(conn, "alice")
+      {:ok, user} = Password.authenticate("alice@example.com", @password)
+      %{user: user}
+    end
+
+    test "fails if all sessions were revoked meanwhile", %{user: user} do
+      Sessions.revoke_all(user)
+      assert {:error, :login_expired} = Login.start(user)
+      refute Repo.exists?(Session)
+    end
+  end
+
   describe "password reset" do
     test "sets the password, ends sessions, and works once", %{conn: conn} do
       register(conn, "alice")
@@ -277,7 +291,7 @@ defmodule ParlorChatWeb.AccountsTest do
       forget_last_step()
       body = %{mfa_token: old_mfa, code: NimbleTOTP.verification_code(secret)}
 
-      assert {401, "invalid_mfa_token"} =
+      assert {401, "login_expired"} =
                conn |> api(:post, "/sessions/mfa", body) |> error_code()
     end
 
@@ -355,7 +369,7 @@ defmodule ParlorChatWeb.AccountsTest do
       enable_totp(conn, token)
       body = %{mfa_token: mfa, code: emailed_code("alice@example.com")}
 
-      assert {401, "invalid_mfa_token"} =
+      assert {401, "login_expired"} =
                conn |> api(:post, "/sessions/mfa", body) |> error_code()
     end
   end

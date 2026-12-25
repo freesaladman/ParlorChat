@@ -47,7 +47,7 @@ Set these environment variables:
 | `DATABASE_PATH` | Yes | Where the SQLite file goes |
 | `PHX_HOST` | Yes | The server's public host name |
 | `SMTP_HOST`, `MAIL_FROM` | Yes | Mail server, and the address emails come from |
-| `SMTP_USERNAME`, `SMTP_PASSWORD` | If your mail server needs them | |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | If your mail server needs a login | Set both or neither |
 | `SMTP_PORT` | No | Default 587. Use 465 for TLS from the start. |
 | `SMTP_TLS` | No | `never` turns off encryption, for a mail server on the same machine |
 | `TRUST_PROXY` | Behind a reverse proxy | `true` reads client addresses from the proxy. Leave it unset otherwise, or people can dodge rate limits. |

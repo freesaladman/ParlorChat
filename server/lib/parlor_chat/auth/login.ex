@@ -28,28 +28,44 @@ defmodule ParlorChat.Auth.Login do
         end
 
       true ->
-        {:ok, Sessions.create(user, false)}
+        open_session(user, :none)
     end
   end
 
   def complete(mfa_token, code) do
     with {:ok, {user_id, epoch, code_id}} <- Secrets.verify(mfa_token, @challenge_seconds),
          %User{auth_epoch: ^epoch} = user <- Repo.get(User, user_id) do
-      with :ok <- verify_factor(user, code_id, code), do: {:ok, user, Sessions.create(user, true)}
+      with {:ok, factor} <- verify_factor(user, code_id, code),
+           {:ok, token} <- open_session(user, factor),
+           do: {:ok, user, token}
     else
-      _ -> {:error, :invalid_mfa_token}
+      _ -> {:error, :login_expired}
     end
   end
 
-  defp verify_factor(user, nil, code), do: Totp.verify(user, code)
+  # Checking a password or code takes time, and the rules may have changed since:
+  # a password reset, an authenticator app, a new server setting. This checks
+  # them again in the same transaction that creates the session.
+  defp open_session(%User{auth_epoch: epoch} = user, factor) do
+    Repo.transact(fn ->
+      with %User{auth_epoch: ^epoch} <- Repo.get(User, user.id),
+           true <- factor == :totp or not Totp.enabled?(user),
+           true <- factor != :none or not Settings.get().mfa_required do
+        {:ok, Sessions.create(user, factor != :none)}
+      else
+        _ -> {:error, :login_expired}
+      end
+    end)
+  end
 
-  defp verify_factor(user, code_id, code) do
-    # The app may have been turned on since this login started.
-    if Totp.enabled?(user) do
-      {:error, :invalid_mfa_token}
-    else
-      with {:ok, entry} <- EmailCode.check("login", code_id, code), do: EmailCode.consume(entry)
-    end
+  defp verify_factor(user, nil, code) do
+    with :ok <- Totp.verify(user, code), do: {:ok, :totp}
+  end
+
+  defp verify_factor(_user, code_id, code) do
+    with {:ok, entry} <- EmailCode.check("login", code_id, code),
+         :ok <- EmailCode.consume(entry),
+         do: {:ok, :email}
   end
 
   defp challenge(user, code_id), do: Secrets.sign({user.id, user.auth_epoch, code_id})

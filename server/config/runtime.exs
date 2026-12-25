@@ -57,11 +57,9 @@ if config_env() == :prod do
   config :parlor_chat, ParlorChatWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
     http: [
-      # Enable IPv6 and bind on all interfaces.
-      # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
-      # See the documentation on https://bandit.hexdocs.pm/Bandit.html#t:options/0
-      # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: {0, 0, 0, 0, 0, 0, 0, 0}
+      # All interfaces. The IPv6 address also accepts IPv4 on Linux and macOS, but
+      # not on Windows, where Erlang can only listen on one of them.
+      ip: if(match?({:win32, _}, :os.type()), do: {0, 0, 0, 0}, else: {0, 0, 0, 0, 0, 0, 0, 0})
     ],
     secret_key_base: secret_key_base
 
@@ -126,13 +124,20 @@ if config_env() == :prod do
 
   config :parlor_chat, :mail_from, mail_from
 
+  # Swoosh rejects nil for these, so leave them out when the server needs no login.
+  smtp_login =
+    if smtp_username,
+      do: [username: smtp_username, password: System.fetch_env!("SMTP_PASSWORD"), auth: :always],
+      else: [auth: :never]
+
+  config :parlor_chat, ParlorChat.Mailer, smtp_login
+
   config :parlor_chat, ParlorChat.Mailer,
     adapter: Swoosh.Adapters.SMTP,
     relay: smtp_host,
     port: smtp_port,
-    username: smtp_username,
-    password: System.get_env("SMTP_PASSWORD"),
-    auth: if(smtp_username, do: :always, else: :never),
+    # Connect to this exact host, not to the domain's MX server.
+    no_mx_lookups: true,
     ssl: smtp_port == 465,
     sockopts: if(smtp_port == 465, do: tls_options, else: []),
     tls: if(smtp_port == 465 or System.get_env("SMTP_TLS") == "never", do: :never, else: :always),

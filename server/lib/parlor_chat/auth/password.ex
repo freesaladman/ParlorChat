@@ -53,9 +53,10 @@ defmodule ParlorChat.Auth.Password do
   @doc "Finishes a sign-up. The server's first account becomes its admin."
   def confirm_registration(id, code) do
     with {:ok, entry} <- EmailCode.check("registration", id, code) do
-      registration = Repo.get!(Registration, entry.id)
-
       Repo.transact(fn ->
+        # Using up the code deletes the registration too, so read it first.
+        registration = Repo.get(Registration, entry.id)
+
         with :ok <- EmailCode.consume(entry),
              {:ok, user} <- insert_user(registration) do
           Repo.insert!(%PasswordCredential{
@@ -154,9 +155,12 @@ defmodule ParlorChat.Auth.Password do
     end
   end
 
-  # Caps the length so a huge password can't be used to burn CPU.
-  defp matches?(password, hash),
-    do: byte_size(password) <= @max_length * 4 and Pbkdf2.verify_pass(password, hash)
+  # Too long to be anyone's password. Does the same work as a real check, so the
+  # response time doesn't reveal that the account exists.
+  defp matches?(password, _hash) when byte_size(password) > @max_length * 4,
+    do: Pbkdf2.no_user_verify()
+
+  defp matches?(password, hash), do: Pbkdf2.verify_pass(password, hash)
 
   defp validate_password(changeset) do
     changeset
