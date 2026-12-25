@@ -69,6 +69,32 @@ All need an admin.
 
 A bot is a user with `bot: true` and no email. Its token doesn't expire, and requiring MFA for the server doesn't affect it. Bots can't be admins.
 
+## Users
+
+| Request | Body | Response |
+| --- | --- | --- |
+| `GET /users` | | 200 `users`: everyone on the server, people and bots. Needs login. |
+
+Other users look like `{ "id", "username", "admin", "bot" }`. Emails are only ever shown to their owner.
+
+## Groups
+
+A group gives its members permissions. Admins have every permission without being in one.
+
+| Permission | Lets a member |
+| --- | --- |
+| `manage_channels` | Create channels, and change the ones they can see |
+| `manage_messages` | Delete other people's messages in channels they can read |
+
+| Request | Body | Response |
+| --- | --- | --- |
+| `GET /groups` | | 200 `groups`, each with its `members`. Needs login. |
+| `POST /groups` | `name`, optionally the permissions | 201 `group`. Needs an admin. |
+| `PATCH /groups/:id` | `name` or permissions | 200 `group`. Needs an admin. |
+| `DELETE /groups/:id` | | 204. Needs an admin. |
+| `PUT /groups/:id/members/:user_id` | | 204. Needs an admin. |
+| `DELETE /groups/:id/members/:user_id` | | 204. Needs an admin. |
+
 ## Limits
 
 Emailed codes last 15 minutes and allow 5 tries. Requests that don't need login are limited per address, and logins, codes and emails per account. Going over returns 429.
