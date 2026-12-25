@@ -15,6 +15,10 @@ defmodule ParlorChatWeb.Router do
     plug Auth, :user
   end
 
+  pipeline :person do
+    plug Auth, :person
+  end
+
   pipeline :admin do
     plug Auth, :admin
   end
@@ -39,18 +43,27 @@ defmodule ParlorChatWeb.Router do
   scope "/api/v1", ParlorChatWeb do
     pipe_through [:api, :user]
 
-    delete "/sessions/current", SessionController, :delete
     get "/me", MeController, :show
+    get "/settings", SettingsController, :show
+  end
+
+  scope "/api/v1", ParlorChatWeb do
+    pipe_through [:api, :user, :person]
+
+    delete "/sessions/current", SessionController, :delete
     post "/me/totp", MeController, :start_totp
     post "/me/totp/confirm", MeController, :confirm_totp
     post "/me/totp/disable", MeController, :disable_totp
-    get "/settings", SettingsController, :show
   end
 
   scope "/api/v1", ParlorChatWeb do
     pipe_through [:api, :user, :admin]
 
     patch "/settings", SettingsController, :update
+    get "/bots", BotController, :index
+    post "/bots", BotController, :create
+    post "/bots/:id/token", BotController, :replace_token
+    delete "/bots/:id", BotController, :delete
   end
 
   # Enable Swoosh mailbox preview in development

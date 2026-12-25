@@ -29,6 +29,7 @@ Run these in `server/`:
 ## Accounts
 
 - `ParlorChat.Accounts` has users and sessions and knows nothing about passwords.
+- A bot is a `User` with `bot: true` and a token. Routes about logging in go behind the `:person` pipeline, and everything else must work for bots too.
 - `ParlorChat.Auth` has the ways to log in. Each one produces a `User` and hands it to `Auth.Login`, which handles MFA and starts the session.
 - Email codes are never accepted as the second factor for a user who has an authenticator app.
 - Sessions are only created in `Auth.Login`, which rechecks the rules in the same transaction.

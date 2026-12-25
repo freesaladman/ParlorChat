@@ -1,6 +1,6 @@
 # API
 
-JSON over HTTP, under `/api/v1`. Send `Authorization: Bearer <token>` where a login is needed.
+JSON over HTTP, under `/api/v1`. Send `Authorization: Bearer <token>` where a login is needed. People get a token by logging in; bots use the token an admin gave them.
 
 Errors always look like this, sometimes with `fields` listing what's wrong with each input:
 
@@ -38,7 +38,7 @@ An MFA challenge is `{ "mfa_required": true, "method": "totp", "mfa_token": "...
 
 ## Your account
 
-All need login.
+All need login. Bots can only use `GET /me`.
 
 | Request | Body | Response |
 | --- | --- | --- |
@@ -55,6 +55,19 @@ All need login.
 | `PATCH /settings` | `mfa_required` | 200 `settings`. Needs an admin. |
 
 Turning on `mfa_required` ends every session that was started without MFA, except the admin's own.
+
+## Bots
+
+All need an admin.
+
+| Request | Body | Response |
+| --- | --- | --- |
+| `GET /bots` | | 200 `bots` |
+| `POST /bots` | `username` | 201 `bot`, `token`, shown only this once |
+| `POST /bots/:id/token` | | 200 `token`. The old one stops working. |
+| `DELETE /bots/:id` | | 204 |
+
+A bot is a user with `bot: true` and no email. Its token doesn't expire, and requiring MFA for the server doesn't affect it. Bots can't be admins.
 
 ## Limits
 
