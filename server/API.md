@@ -138,6 +138,39 @@ A message looks like `{ "id", "channel_id", "author", "content", "created_at", "
 
 `has_more` says whether there are more in the direction you asked. Use only one of `before` and `after`.
 
+## Live updates
+
+New messages and channel changes are pushed over a websocket, using [Phoenix Channels](https://hexdocs.pm/phoenix/channels.html). JavaScript and several other languages have client libraries. Writing your own is short too.
+
+The socket is at `/api/v1/socket`. Pass the same token as for the REST API, never in the URL. With the official JavaScript client:
+
+```js
+const socket = new Socket("/api/v1/socket", { authToken: token })
+socket.connect()
+const events = socket.channel("events")
+events.join().receive("ok", ({ channels }) => {})
+events.on("message_created", ({ message }) => {})
+```
+
+Without a library:
+
+1. Open `ws://host/api/v1/socket/websocket?vsn=2.0.0` (`wss` over TLS), offering two subprotocols: `phoenix` and `base64url.bearer.phx.<token>`, where `<token>` is your token in unpadded URL-safe base64. The handshake fails with 403 if the token is no good.
+2. Every frame is a JSON array, `[join_ref, ref, topic, event, payload]`. Join with `["1", "1", "events", "phx_join", {}]`. The answer is `["1", "1", "events", "phx_reply", {"status": "ok", "response": {"channels": [...]}}]`.
+3. Send `[null, "2", "phoenix", "heartbeat", {}]` every 30 seconds, with a new `ref` each time, or the server closes the socket.
+
+There is one topic, `events`. It carries everything you are allowed to see, so there is nothing to join per channel. The join answer lists your channels, as `GET /channels` does.
+
+| Event | Payload |
+| --- | --- |
+| `message_created` | `message` |
+| `message_updated` | `message` |
+| `message_deleted` | `id`, `channel_id` |
+| `channel_created` | `channel`: one you can now see, new or not |
+| `channel_updated` | `channel`: its name, `private` or `member` changed |
+| `channel_deleted` | `id`: it was deleted, or you can no longer see it |
+
+You only send `phx_join`, `phx_leave` and heartbeats; everything else goes through the REST API. When your token stops working (logout, password reset, a new bot token), the server sends `phx_close` in place of the next event and you get nothing more. Events missed while disconnected aren't resent: after joining, catch up with `GET /channels/:channel_id/messages?after=<last id you have>`. That doesn't show edits or deletes, so reload the history if you need those.
+
 ## Limits
 
 Emailed codes last 15 minutes and allow 5 tries. Requests that don't need login are limited per address, and logins, codes and emails per account. Each account can send or edit 600 messages per 15 minutes. Going over returns 429.

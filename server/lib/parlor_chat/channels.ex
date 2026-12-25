@@ -15,7 +15,7 @@ defmodule ParlorChat.Channels do
   alias ParlorChat.Accounts
   alias ParlorChat.Accounts.User
   alias ParlorChat.Channels.{Channel, GroupAccess, UserAccess}
-  alias ParlorChat.{Groups, Repo}
+  alias ParlorChat.{Events, Groups, Repo}
 
   @doc "The channels the user can see, by name."
   def list(%User{} = user), do: Repo.all(from c in visible(user), order_by: c.name)
@@ -46,6 +46,7 @@ defmodule ParlorChat.Channels do
         fetch(user, channel.id)
       end
     end)
+    |> Events.publish(:access_changed)
   end
 
   def update(%User{} = user, id, attrs) do
@@ -57,6 +58,7 @@ defmodule ParlorChat.Channels do
         fetch(user, updated.id)
       end
     end)
+    |> Events.publish(:access_changed)
   end
 
   def delete(%User{} = user, id) do
@@ -64,6 +66,7 @@ defmodule ParlorChat.Channels do
       with {:ok, channel} <- fetch_managed(user, id), do: Repo.delete(channel)
     end)
     |> ok()
+    |> Events.publish(:access_changed)
   end
 
   @doc "The people and groups a private channel lists."
@@ -133,6 +136,7 @@ defmodule ParlorChat.Channels do
       end
     end)
     |> ok()
+    |> Events.publish(:access_changed)
   end
 
   defp fetch_managed(user, id) do

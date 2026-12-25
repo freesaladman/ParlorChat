@@ -11,9 +11,11 @@ defmodule ParlorChatWeb.Endpoint do
     same_site: "Lax"
   ]
 
-  # socket "/live", Phoenix.LiveView.Socket,
-  #   websocket: [connect_info: [session: @session_options]],
-  #   longpoll: [connect_info: [session: @session_options]]
+  # The token comes in a header, not the URL, so it stays out of logs. Nothing
+  # is authorized by cookies, so pages from other origins are safe to let in.
+  socket "/api/v1/socket", ParlorChatWeb.UserSocket,
+    websocket: [auth_token: true, check_origin: false, max_frame_size: 16_384],
+    longpoll: false
 
   # Serve at "/" the static files from "priv/static" directory.
   #
