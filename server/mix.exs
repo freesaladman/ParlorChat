@@ -49,7 +49,11 @@ defmodule ParlorChat.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:pbkdf2_elixir, "~> 3.0"},
+      {:nimble_totp, "~> 1.0"},
+      {:hammer, "~> 7.0"},
+      {:gen_smtp, "~> 1.3"}
     ]
   end
 

@@ -30,6 +30,13 @@ config :parlor_chat, ParlorChatWeb.Endpoint,
 # For production it's recommended to configure a different adapter
 # at the `config/runtime.exs`.
 config :parlor_chat, ParlorChat.Mailer, adapter: Swoosh.Adapters.Local
+config :parlor_chat, :mail_from, "parlorchat@localhost"
+
+# SQLite allows one writer at a time. Taking the lock up front makes a second
+# writer wait instead of failing halfway through.
+config :parlor_chat, ParlorChat.Repo, default_transaction_mode: :immediate
+
+config :pbkdf2_elixir, rounds: 210_000
 
 # Configure Elixir's Logger
 config :logger, :default_formatter,
@@ -38,6 +45,9 @@ config :logger, :default_formatter,
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
+
+# Keep these out of the logs
+config :phoenix, :filter_parameters, ["password", "token", "code"]
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

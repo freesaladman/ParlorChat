@@ -2,7 +2,7 @@
 
 A simple, open source alternative to Discord for groups of friends. Run your own server, use the client or build your own app on top of it.
 
-> **Status: just started.** The server runs but has no chat features yet.
+> **Status: just started.** You can create accounts, but there is no chat yet.
 
 ## Goals
 
@@ -17,7 +17,9 @@ Running a hosted service, billing and user limits are out of scope for this repo
 
 ## What works today
 
-The server starts, connects to SQLite and answers `GET /api/health`. Everything under Goals is still to be built.
+- Accounts: sign-up with an emailed code, login, password reset, and optional MFA with an authenticator app. An admin can require MFA for the whole server.
+
+There is no chat yet. See [server/API.md](server/API.md) for the endpoints.
 
 An earlier .NET prototype is in the git history (commit `08fea62`).
 
@@ -31,4 +33,21 @@ mix setup
 mix phx.server
 ```
 
-Then open http://localhost:4000/api/health.
+Then open http://localhost:4000/api/health. In development, emails such as sign-up codes show up at http://localhost:4000/dev/mailbox instead of being sent.
+
+The first person to finish signing up becomes the server's admin, so do that before sharing the address.
+
+## Production settings
+
+Set these environment variables:
+
+| Name | Needed | Meaning |
+| --- | --- | --- |
+| `SECRET_KEY_BASE` | Yes | Long random secret, from `mix phx.gen.secret`. Changing it logs everyone out and breaks their authenticator apps and recovery codes. |
+| `DATABASE_PATH` | Yes | Where the SQLite file goes |
+| `PHX_HOST` | Yes | The server's public host name |
+| `SMTP_HOST`, `MAIL_FROM` | Yes | Mail server, and the address emails come from |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | If your mail server needs them | |
+| `SMTP_PORT` | No | Default 587. Use 465 for TLS from the start. |
+| `SMTP_TLS` | No | `never` turns off encryption, for a mail server on the same machine |
+| `TRUST_PROXY` | Behind a reverse proxy | `true` reads client addresses from the proxy. Leave it unset otherwise, or people can dodge rate limits. |

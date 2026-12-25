@@ -32,3 +32,10 @@ config :phoenix, :plug_init_mode, :runtime
 # Sort query params output of verified routes for robust url comparisons
 config :phoenix,
   sort_verified_routes_query_params: true
+
+config :parlor_chat,
+       :secret_key,
+       "aEZqGt1lFIp2Y/aTrqIOaWTR+bqSHXxV9G9YAt29deAyWFCcazOpjtQ0Tfk/h5Ku"
+
+# Weak on purpose, so tests are fast
+config :pbkdf2_elixir, rounds: 1
