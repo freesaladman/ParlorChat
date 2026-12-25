@@ -18,6 +18,7 @@ Running a hosted service, billing and user limits are out of scope for this repo
 ## What works today
 
 - Accounts: sign-up with an emailed code, login, password reset, and optional MFA with an authenticator app. An admin can require MFA for the whole server.
+- Bots: an admin can create bot accounts, which use the API with their own token.
 
 There is no chat yet. See [server/API.md](server/API.md) for the endpoints.
 
