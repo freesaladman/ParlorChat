@@ -1,16 +1,19 @@
 # ParlorChat
 
-A simple, open source alternative to Discord for groups of friends. Download the client and server and run your own, or use a hosted server.
+A simple, open source alternative to Discord for groups of friends. Run your own server, use the client or build your own app on top of it.
 
 > **Status: early.** Only a small part of the backend exists. It is not safe to put on the public internet yet.
 
 ## Goals
 
-- **Self-hosted first:** open source clients and servers that people can download and set up themselves.
-- **Real accounts:** built-in email authentication with MFA.
+- **Self-hosted:** an open source server and client that people download and set up themselves.
+- **Headless server:** everything goes through a documented public API, so anyone can build their own app on it. The official client gets no private endpoints.
+- **Modular:** each major part has a working default that can be swapped out.
+- **Real accounts:** email authentication with MFA by default, replaceable with another login system.
 - **Chat, voice and video:** text chat, voice channels, and video and screen sharing at selectable quality.
-- **Hosted option:** official servers that load balance across groups. Free up to a set number of users per group, paid above that.
-- **Extensible:** a plugin system and a bot system.
+- **Extensible:** plugins, bots, and an MCP server so AI tools can work with a ParlorChat server and help build on it.
+
+Running a hosted service, billing and user limits are out of scope for this repo.
 
 ## What works today
 
@@ -21,7 +24,7 @@ A simple, open source alternative to Discord for groups of friends. Download the
 | Deliver messages by webhook | Works, no retries |
 | Voice | Accepts a WebSocket, discards the audio |
 | Attachments | Metadata only, no upload |
-| Clients, email auth, MFA, video, screen sharing, plugins, bots, hosting, billing | Not started |
+| Client, email auth, MFA, video, screen sharing, plugins, bots, MCP server | Not started |
 
 ## Run it
 

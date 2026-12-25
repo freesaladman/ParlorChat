@@ -16,10 +16,12 @@ Open source Discord alternative for friend groups. `README.md` has the goals and
 
 ## Product constraints
 
-- The self-hosted server must work fully without any ParlorChat-run service.
-- Self-hosted and hosted run the same server code. Hosted-only concerns (billing, user limits, load balancing) stay separate from core chat code.
-- A group is the unit of hosting: load balancing and the free user limit are both per group.
-- Prefer designs plugins and bots can hook into, but don't build extension points before something uses them.
+- The server is headless. Anything the official client can do must be possible through the public API; no client-only endpoints.
+- A self-hosted server must work fully without any service run by the ParlorChat project.
+- Major parts (auth, storage, message delivery, media) sit behind interfaces in `ParlorChat.Core`, each with a default that works out of the box. Swapping one must not require changes to the others.
+- Default auth is email with MFA. Core code only sees the authenticated user, never how they logged in.
+- Bots, plugins and the MCP server go through the same permission checks as users.
+- Hosted service, billing and user limits are out of scope. Don't add them or design around them.
 
 ## Known gaps
 
@@ -35,8 +37,7 @@ Ask David before building anything that depends on these:
 
 - Realtime delivery to clients (webhooks can't reach browsers or phones)
 - Voice, video and screen share media stack
+- How modules are swapped: chosen in code at build time, or loaded from a folder at run time
+- What the MCP server exposes first
 - Client platforms and framework
-- Whether accounts are per server or shared across servers
 - License
-- Free user limit and pricing
-- Database for hosted servers
