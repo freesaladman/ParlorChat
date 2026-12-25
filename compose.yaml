@@ -1,7 +1,0 @@
-﻿services:
-  parlorchat.api:
-    image: parlorchat.api
-    build:
-      context: .
-      dockerfile: ParlorChat.Api/Dockerfile
-

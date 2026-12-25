@@ -2,7 +2,7 @@
 
 A simple, open source alternative to Discord for groups of friends. Run your own server, use the client or build your own app on top of it.
 
-> **Status: early.** Only a small part of the backend exists. It is not safe to put on the public internet yet.
+> **Status: just started.** The server runs but has no chat features yet.
 
 ## Goals
 
@@ -17,23 +17,18 @@ Running a hosted service, billing and user limits are out of scope for this repo
 
 ## What works today
 
-| Area | State |
-| --- | --- |
-| Create a room, sign in with an alias and room key | Works, placeholder until real accounts |
-| Send and store messages | Works |
-| Deliver messages by webhook | Works, no retries |
-| Voice | Accepts a WebSocket, discards the audio |
-| Attachments | Metadata only, no upload |
-| Client, email auth, MFA, video, screen sharing, plugins, bots, MCP server | Not started |
+The server starts, connects to SQLite and answers `GET /api/health`. Everything under Goals is still to be built.
+
+An earlier .NET prototype is in the git history (commit `08fea62`).
 
 ## Run it
 
-Needs the .NET 10 SDK.
+Needs Elixir 1.20 and Erlang/OTP 28.
 
 ```
-dotnet run --project ParlorChat.Api --launch-profile http
+cd server
+mix setup
+mix phx.server
 ```
 
-Swagger UI is at http://localhost:5286/swagger, and `ParlorChat.Api/ParlorChat.Api.http` has sample requests. Data goes in `parlor-chat.db` (SQLite). The schema is created on first run with no migrations, so delete that file after changing a model.
-
-The Docker setup has not been tested.
+Then open http://localhost:4000/api/health.
