@@ -1,6 +1,0 @@
-@ParlorChat.Api_HostAddress = http://localhost:5286
-
-GET {{ParlorChat.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
