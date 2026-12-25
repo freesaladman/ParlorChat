@@ -1,0 +1,13 @@
+defmodule ParlorChat.Accounts.Session do
+  use Ecto.Schema
+
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  schema "sessions" do
+    field :token_hash, :binary
+    field :mfa, :boolean, default: false
+    field :expires_at, :utc_datetime
+    belongs_to :user, ParlorChat.Accounts.User
+    timestamps(type: :utc_datetime, updated_at: false)
+  end
+end

@@ -33,6 +33,8 @@ defmodule ParlorChatWeb.ConnCase do
 
   setup tags do
     ParlorChat.DataCase.setup_sandbox(tags)
+    # Rate limits live in memory, so the sandbox doesn't reset them.
+    if !tags[:async], do: :ets.delete_all_objects(ParlorChat.RateLimit)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
 end

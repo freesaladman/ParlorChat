@@ -61,3 +61,7 @@ config :phoenix, :plug_init_mode, :runtime
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
+
+config :parlor_chat,
+       :secret_key,
+       "+70HqxrIZVCXvjGnuHnFBDeCjCI3TXgRLK0k8xB/fy5QXxswVdhL5zbltDCbPvUI"

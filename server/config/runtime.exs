@@ -47,6 +47,9 @@ if config_env() == :prod do
       You can generate one by calling: mix phx.gen.secret
       """
 
+  config :parlor_chat, :secret_key, secret_key_base
+  config :parlor_chat, :trust_proxy, System.get_env("TRUST_PROXY") == "true"
+
   host = System.get_env("PHX_HOST") || "example.com"
 
   config :parlor_chat, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
@@ -54,11 +57,9 @@ if config_env() == :prod do
   config :parlor_chat, ParlorChatWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
     http: [
-      # Enable IPv6 and bind on all interfaces.
-      # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
-      # See the documentation on https://bandit.hexdocs.pm/Bandit.html#t:options/0
-      # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: {0, 0, 0, 0, 0, 0, 0, 0}
+      # All interfaces. The IPv6 address also accepts IPv4 on Linux and macOS, but
+      # not on Windows, where Erlang can only listen on one of them.
+      ip: if(match?({:win32, _}, :os.type()), do: {0, 0, 0, 0}, else: {0, 0, 0, 0, 0, 0, 0, 0})
     ],
     secret_key_base: secret_key_base
 
@@ -94,21 +95,51 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
-  # ## Configuring the mailer
+  # ## Email
   #
-  # In production you need to configure the mailer to use a different adapter.
-  # Here is an example configuration for Mailgun:
-  #
-  #     config :parlor_chat, ParlorChat.Mailer,
-  #       adapter: Swoosh.Adapters.Mailgun,
-  #       api_key: System.get_env("MAILGUN_API_KEY"),
-  #       domain: System.get_env("MAILGUN_DOMAIN")
-  #
-  # Most non-SMTP adapters require an API client. Swoosh supports Req, Hackney,
-  # and Finch out-of-the-box. This configuration is typically done at
-  # compile-time in your config/prod.exs:
-  #
-  #     config :swoosh, :api_client, Swoosh.ApiClient.Req
-  #
-  # See https://swoosh.hexdocs.pm/Swoosh.html#module-installation for details.
+  # Sign-up needs email, so the server won't start without an SMTP server.
+  # Port 465 uses TLS from the start. Other ports upgrade with STARTTLS, and
+  # refuse to send if they can't. SMTP_TLS=never turns that off for a mail
+  # server on the same machine.
+  smtp_host =
+    System.get_env("SMTP_HOST") ||
+      raise "environment variable SMTP_HOST is missing. Sign-up codes are sent by email."
+
+  mail_from =
+    System.get_env("MAIL_FROM") ||
+      raise "environment variable MAIL_FROM is missing. For example: chat@example.com"
+
+  smtp_port = String.to_integer(System.get_env("SMTP_PORT") || "587")
+  smtp_username = System.get_env("SMTP_USERNAME")
+
+  tls_options = [
+    verify: :verify_peer,
+    cacerts: :public_key.cacerts_get(),
+    server_name_indication: String.to_charlist(smtp_host),
+    customize_hostname_check: [
+      match_fun: :public_key.pkix_verify_hostname_match_fun(:https)
+    ],
+    depth: 3
+  ]
+
+  config :parlor_chat, :mail_from, mail_from
+
+  # Swoosh rejects nil for these, so leave them out when the server needs no login.
+  smtp_login =
+    if smtp_username,
+      do: [username: smtp_username, password: System.fetch_env!("SMTP_PASSWORD"), auth: :always],
+      else: [auth: :never]
+
+  config :parlor_chat, ParlorChat.Mailer, smtp_login
+
+  config :parlor_chat, ParlorChat.Mailer,
+    adapter: Swoosh.Adapters.SMTP,
+    relay: smtp_host,
+    port: smtp_port,
+    # Connect to this exact host, not to the domain's MX server.
+    no_mx_lookups: true,
+    ssl: smtp_port == 465,
+    sockopts: if(smtp_port == 465, do: tls_options, else: []),
+    tls: if(smtp_port == 465 or System.get_env("SMTP_TLS") == "never", do: :never, else: :always),
+    tls_options: tls_options
 end

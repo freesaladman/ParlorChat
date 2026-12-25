@@ -26,6 +26,15 @@ Run these in `server/`:
 - Bots, plugins and the MCP server go through the same permission checks as users.
 - Hosted service, billing and user limits are out of scope. Don't add them or design around them.
 
+## Accounts
+
+- `ParlorChat.Accounts` has users and sessions and knows nothing about passwords.
+- `ParlorChat.Auth` has the ways to log in. Each one produces a `User` and hands it to `Auth.Login`, which handles MFA and starts the session.
+- Email codes are never accepted as the second factor for a user who has an authenticator app.
+- Sessions are only created in `Auth.Login`, which rechecks the rules in the same transaction.
+- Responses must not reveal whether an email has an account.
+- Errors go through `FallbackController`. New routes get documented in `server/API.md`.
+
 ## Modules
 
 Major parts (auth, storage, message delivery, media) have a default that works out of the box and can be swapped without changing the others:
