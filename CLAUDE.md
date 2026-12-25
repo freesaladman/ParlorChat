@@ -20,6 +20,7 @@ Run these in `server/`:
 
 ## Product constraints
 
+- One server is one group of friends: joining it shows you its channels, some of which can be private. There are no sub-servers. Permission groups (`ParlorChat.Groups`) give abilities and access to private channels.
 - The server is headless. Anything the official client can do must be possible through the public API; no client-only endpoints.
 - A self-hosted server must work fully without any service run by the ParlorChat project.
 - Default auth is email with MFA. Core code only sees the authenticated user, never how they logged in.

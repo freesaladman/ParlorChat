@@ -8,7 +8,7 @@ defmodule ParlorChatWeb.FallbackController do
     unauthorized: {401, "Log in first."},
     invalid_credentials: {401, "The email or password is wrong."},
     login_expired: {401, "This login has expired. Start again."},
-    forbidden: {403, "Only an admin can do this."},
+    forbidden: {403, "You don't have permission to do this."},
     bots_not_allowed: {403, "Bots can't do this."},
     not_found: {404, "There is nothing with that id."},
     totp_already_enabled: {409, "An authenticator app is already set up."},

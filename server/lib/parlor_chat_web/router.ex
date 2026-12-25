@@ -45,6 +45,8 @@ defmodule ParlorChatWeb.Router do
 
     get "/me", MeController, :show
     get "/settings", SettingsController, :show
+    get "/users", UserController, :index
+    get "/groups", GroupController, :index
   end
 
   scope "/api/v1", ParlorChatWeb do
@@ -64,6 +66,11 @@ defmodule ParlorChatWeb.Router do
     post "/bots", BotController, :create
     post "/bots/:id/token", BotController, :replace_token
     delete "/bots/:id", BotController, :delete
+    post "/groups", GroupController, :create
+    patch "/groups/:id", GroupController, :update
+    delete "/groups/:id", GroupController, :delete
+    put "/groups/:id/members/:user_id", GroupController, :add_member
+    delete "/groups/:id/members/:user_id", GroupController, :remove_member
   end
 
   # Enable Swoosh mailbox preview in development
