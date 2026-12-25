@@ -2,7 +2,7 @@
 
 A simple, open source alternative to Discord for groups of friends. Run your own server, use the client or build your own app on top of it.
 
-> **Status: just started.** You can create accounts, but there is no chat yet.
+> **Status: just started.** You can create accounts and chat over the API, but there is no client yet.
 
 ## Goals
 
@@ -20,8 +20,9 @@ Running a hosted service, billing and user limits are out of scope for this repo
 - Accounts: sign-up with an emailed code, login, password reset, and optional MFA with an authenticator app. An admin can require MFA for the whole server.
 - Bots: an admin can create bot accounts, which use the API with their own token.
 - Groups: an admin can make permission groups and put people and bots in them.
+- Channels and text messages: public or private channels, with editing, deleting and history.
 
-There is no chat yet. See [server/API.md](server/API.md) for the endpoints.
+There are no live updates yet, so clients have to poll. See [server/API.md](server/API.md) for the endpoints.
 
 An earlier .NET prototype is in the git history (commit `08fea62`).
 

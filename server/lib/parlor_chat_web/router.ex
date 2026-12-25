@@ -47,6 +47,22 @@ defmodule ParlorChatWeb.Router do
     get "/settings", SettingsController, :show
     get "/users", UserController, :index
     get "/groups", GroupController, :index
+
+    # Channel permissions depend on the channel, so the contexts check them.
+    get "/channels", ChannelController, :index
+    post "/channels", ChannelController, :create
+    patch "/channels/:id", ChannelController, :update
+    delete "/channels/:id", ChannelController, :delete
+    get "/channels/:id/access", ChannelController, :access
+    put "/channels/:id/users/:user_id", ChannelController, :add_user
+    delete "/channels/:id/users/:user_id", ChannelController, :remove_user
+    put "/channels/:id/groups/:group_id", ChannelController, :add_group
+    delete "/channels/:id/groups/:group_id", ChannelController, :remove_group
+
+    get "/channels/:channel_id/messages", MessageController, :index
+    post "/channels/:channel_id/messages", MessageController, :create
+    patch "/channels/:channel_id/messages/:id", MessageController, :update
+    delete "/channels/:channel_id/messages/:id", MessageController, :delete
   end
 
   scope "/api/v1", ParlorChatWeb do

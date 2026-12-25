@@ -95,6 +95,49 @@ A group gives its members permissions. Admins have every permission without bein
 | `PUT /groups/:id/members/:user_id` | | 204. Needs an admin. |
 | `DELETE /groups/:id/members/:user_id` | | 204. Needs an admin. |
 
+## Channels
+
+A channel is public, so everyone on the server can read it, or private, so only the people and groups it lists can. All need login.
+
+A channel looks like `{ "id", "name", "private", "member" }`. `member` says whether you can read it. Admins also see private channels they can't read (`member: false`), so they can manage them or add themselves. For everyone else, a channel they can't see answers 404, the same as one that doesn't exist.
+
+| Request | Body | Response |
+| --- | --- | --- |
+| `GET /channels` | | 200 `channels`, the ones you can see |
+| `POST /channels` | `name`, optionally `private` | 201 `channel` |
+| `PATCH /channels/:id` | `name` or `private` | 200 `channel` |
+| `DELETE /channels/:id` | | 204. Deletes its messages too. |
+| `GET /channels/:id/access` | | 200 `users` and `groups` (with their `members`) that it lists |
+| `PUT /channels/:id/users/:user_id` | | 204 |
+| `DELETE /channels/:id/users/:user_id` | | 204 |
+| `PUT /channels/:id/groups/:group_id` | | 204 |
+| `DELETE /channels/:id/groups/:group_id` | | 204 |
+
+Everything that changes a channel needs `manage_channels` (or an admin). Names are 1 to 32 letters, numbers, dashes or underscores, and unique. Whoever makes a channel private is added to it. The lists only matter while a channel is private.
+
+## Messages
+
+All need login and a channel you can read; otherwise they answer 404.
+
+A message looks like `{ "id", "channel_id", "author", "content", "created_at", "edited_at" }`. `id` is a number that only goes up. `author` is a user, or null once their account is deleted.
+
+| Request | Body | Response |
+| --- | --- | --- |
+| `GET /channels/:channel_id/messages` | | 200 `messages`, `has_more` |
+| `POST /channels/:channel_id/messages` | `content` | 201 `message` |
+| `PATCH /channels/:channel_id/messages/:id` | `content` | 200 `message`. Your own only. |
+| `DELETE /channels/:channel_id/messages/:id` | | 204. Your own, or with `manage_messages`. |
+
+`content` is up to 4000 characters. History is returned oldest first: by default the newest 50 messages. Query parameters:
+
+| Parameter | Meaning |
+| --- | --- |
+| `limit` | How many, up to 100 |
+| `before` | A message id: the messages just older than it |
+| `after` | A message id: the messages just newer than it, for catching up |
+
+`has_more` says whether there are more in the direction you asked. Use only one of `before` and `after`.
+
 ## Limits
 
-Emailed codes last 15 minutes and allow 5 tries. Requests that don't need login are limited per address, and logins, codes and emails per account. Going over returns 429.
+Emailed codes last 15 minutes and allow 5 tries. Requests that don't need login are limited per address, and logins, codes and emails per account. Each account can send or edit 600 messages per 15 minutes. Going over returns 429.
