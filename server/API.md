@@ -154,7 +154,7 @@ events.on("message_created", ({ message }) => {})
 
 Without a library:
 
-1. Open `ws://host/api/v1/socket/websocket?vsn=2.0.0` (`wss` over TLS), offering two subprotocols: `phoenix` and `base64url.bearer.phx.<token>`, where `<token>` is your token in unpadded URL-safe base64. The handshake fails with 403 if the token is no good.
+1. Open `ws://host/api/v1/socket/websocket?vsn=2.0.0` (`wss` over TLS), offering two subprotocols: `phoenix` and `base64url.bearer.phx.<token>`, where `<token>` is your token in base64 without the `=` padding. The handshake fails with 403 if the token is no good.
 2. Every frame is a JSON array, `[join_ref, ref, topic, event, payload]`. Join with `["1", "1", "events", "phx_join", {}]`. The answer is `["1", "1", "events", "phx_reply", {"status": "ok", "response": {"channels": [...]}}]`.
 3. Send `[null, "2", "phoenix", "heartbeat", {}]` every 30 seconds, with a new `ref` each time, or the server closes the socket.
 

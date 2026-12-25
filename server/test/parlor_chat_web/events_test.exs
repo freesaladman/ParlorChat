@@ -45,6 +45,25 @@ defmodule ParlorChatWeb.EventsTest do
     refute_receive %Phoenix.Socket.Message{}, 0
   end
 
+  defp handshake(conn, token) do
+    protocols = "phoenix, base64url.bearer.phx." <> Base.url_encode64(token, padding: false)
+
+    conn
+    |> Map.update!(:req_headers, &[{"host", conn.host} | &1])
+    |> put_req_header("connection", "upgrade")
+    |> put_req_header("upgrade", "websocket")
+    |> put_req_header("sec-websocket-version", "13")
+    |> put_req_header("sec-websocket-key", Base.encode64(:crypto.strong_rand_bytes(16)))
+    |> put_req_header("sec-websocket-protocol", protocols)
+    |> dispatch(ParlorChatWeb.Endpoint, :get, "/api/v1/socket/websocket?vsn=2.0.0")
+  end
+
+  # The other tests skip the handshake, so this is the one that covers how the token gets in.
+  test "the websocket handshake takes the token from a subprotocol", %{conn: conn, admin: admin} do
+    assert handshake(conn, admin).state == :upgraded
+    assert handshake(conn, "nope").status == 403
+  end
+
   test "a bad token can't connect" do
     for token <- [nil, "nope", "bot.nope"], do: assert(open(token) == :error)
   end

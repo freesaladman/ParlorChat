@@ -14,7 +14,8 @@ defmodule ParlorChatWeb.Endpoint do
   # The token comes in a header, not the URL, so it stays out of logs. Nothing
   # is authorized by cookies, so pages from other origins are safe to let in.
   socket "/api/v1/socket", ParlorChatWeb.UserSocket,
-    websocket: [auth_token: true, check_origin: false, max_frame_size: 16_384],
+    auth_token: true,
+    websocket: [check_origin: false, max_frame_size: 16_384],
     longpoll: false
 
   # Serve at "/" the static files from "priv/static" directory.
