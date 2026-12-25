@@ -8,10 +8,11 @@ public class WebhookService(MessagingDbContext context, HttpClient httpClient) :
     public async Task RegisterWebhookAsync(string token, string alias, Guid chatroomId, string webhookUrl)
     {
         var existing = await context.WebhookRegistrations
-            .FirstOrDefaultAsync(w => w.Token == token);
+            .FirstOrDefaultAsync(w => w.Alias == alias && w.ChatroomId == chatroomId);
 
         if (existing != null)
         {
+            existing.Token = token;
             existing.WebhookUrl = webhookUrl;
             existing.RegisteredAt = DateTime.UtcNow;
         }
