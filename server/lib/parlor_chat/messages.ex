@@ -8,7 +8,7 @@ defmodule ParlorChat.Messages do
   import Ecto.Query
 
   alias ParlorChat.Accounts.User
-  alias ParlorChat.{Channels, Groups, RateLimit, Repo}
+  alias ParlorChat.{Channels, Events, Groups, RateLimit, Repo}
   alias ParlorChat.Messages.Message
 
   @default_limit 50
@@ -57,6 +57,7 @@ defmodule ParlorChat.Messages do
         {:ok, %{message | user: user}}
       end
     end)
+    |> Events.publish(&{:message_created, &1})
   end
 
   def update(%User{} = user, channel_id, id, attrs) do
@@ -77,6 +78,7 @@ defmodule ParlorChat.Messages do
         error -> error
       end
     end)
+    |> Events.publish(&{:message_updated, &1})
   end
 
   def delete(%User{} = user, channel_id, id) do
@@ -89,6 +91,7 @@ defmodule ParlorChat.Messages do
         error -> error
       end
     end)
+    |> Events.publish(&{:message_deleted, &1})
     |> case do
       {:ok, _} -> :ok
       error -> error

@@ -24,11 +24,11 @@ defmodule ParlorChat.Accounts.Sessions do
     token
   end
 
-  @doc "Finds the live session for a token, with its user loaded."
-  def fetch(token) do
+  @doc "Finds the live session for a token's hash, with its user loaded."
+  def fetch_by_hash(hash) do
     query =
       from s in Session,
-        where: s.token_hash == ^Secrets.hash(token) and s.expires_at > ^DateTime.utc_now(),
+        where: s.token_hash == ^hash and s.expires_at > ^DateTime.utc_now(),
         preload: :user
 
     case Repo.one(query) do

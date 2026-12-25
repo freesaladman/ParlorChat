@@ -10,14 +10,14 @@ defmodule ParlorChatWeb.Plugs.Auth do
 
   import Plug.Conn
 
-  alias ParlorChat.Accounts.{Bots, Sessions}
+  alias ParlorChat.Accounts
   alias ParlorChatWeb.FallbackController
 
   def init(level) when level in [:user, :person, :admin], do: level
 
   def call(conn, :user) do
     with ["Bearer " <> token] <- get_req_header(conn, "authorization"),
-         {:ok, user, session} <- identify(token) do
+         {:ok, user, session, _credential} <- Accounts.authenticate(token) do
       conn |> assign(:current_user, user) |> assign(:current_session, session)
     else
       _ -> refuse(conn, :unauthorized)
@@ -29,14 +29,6 @@ defmodule ParlorChatWeb.Plugs.Auth do
 
   def call(%{assigns: %{current_user: %{admin: true, bot: false}}} = conn, :admin), do: conn
   def call(conn, :admin), do: refuse(conn, :forbidden)
-
-  defp identify(token) do
-    if Bots.token?(token) do
-      with {:ok, user} <- Bots.fetch_by_token(token), do: {:ok, user, nil}
-    else
-      with {:ok, session} <- Sessions.fetch(token), do: {:ok, session.user, session}
-    end
-  end
 
   defp refuse(conn, reason), do: conn |> FallbackController.call({:error, reason}) |> halt()
 end

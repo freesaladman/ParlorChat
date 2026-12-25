@@ -52,12 +52,12 @@ defmodule ParlorChat.Accounts.Bots do
 
   def token?(token), do: String.starts_with?(token, @prefix)
 
-  def fetch_by_token(token) do
+  def fetch_by_hash(hash) do
     query =
       from u in User,
         join: b in Bot,
         on: b.user_id == u.id,
-        where: b.token_hash == ^Secrets.hash(token)
+        where: b.token_hash == ^hash
 
     case Repo.one(query) do
       nil -> :error
